@@ -2,17 +2,30 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const Sentry = require('@sentry/node');
 require('dotenv').config();
 
 const authRoutes = require('./routes/authRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const monitoringRoutes = require('./routes/monitoringRoutes');
 
 const app = express();
 
+const allowedOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter(Boolean);
+
 app.use(helmet());
 app.use(cors({
-  origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((value) => value.trim()) : false,
+  origin(origin, callback) {
+    // Allow non-browser clients (curl/Postman) and explicitly configured origins.
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origin tidak diizinkan oleh kebijakan CORS'));
+  },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
@@ -36,15 +49,24 @@ app.get('/api/v1/health', (req, res) => {
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/reports', reportRoutes);
+app.use('/api/v1/monitoring', monitoringRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, message: 'Endpoint tidak ditemukan' });
 });
 
-// Centralized error handler.
+// Centralized error handler: report server-side failures to Sentry.
 app.use((err, req, res, next) => {
-  console.error(err);
   if (res.headersSent) return next(err);
+
+  if (!err.status || Number(err.status) >= 500) {
+    Sentry.captureException(err, {
+      tags: { component: 'kopag-api' },
+      extra: { method: req.method, path: req.originalUrl },
+    });
+  }
+
+  console.error(err);
   return res.status(err.status || 500).json({
     success: false,
     message: err.status && err.status < 500 ? err.message : 'Internal server error',
