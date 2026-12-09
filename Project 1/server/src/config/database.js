@@ -34,7 +34,7 @@ pool.on('connect', () => {
 });
 
 pool.on('remove', () => {
-  console.log('ℹ️ PostgreSQL pool connection released');
+  console.log('ℹ️ PostgreSQL pool connection removed');
 });
 
 pool.on('error', (error) => {
