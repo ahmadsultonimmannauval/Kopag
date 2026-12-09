@@ -5,6 +5,7 @@ import { API_BASE_URL } from './api.config';
 export interface Category {
   id: number;
   name: string;
+  created_at?: string;
 }
 export interface Product {
   id: number;
