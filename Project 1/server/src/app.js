@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const Sentry = require('@sentry/node');
+const pool = require('./config/database');
 require('dotenv').config();
 
 const authRoutes = require('./routes/authRoutes');
@@ -21,7 +22,9 @@ app.use(cors({
   origin(origin, callback) {
     // Allow non-browser clients (curl/Postman) and explicitly configured origins.
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error('Origin tidak diizinkan oleh kebijakan CORS'));
+    const error = new Error('Origin tidak diizinkan oleh kebijakan CORS');
+    error.status = 403;
+    return callback(error);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -39,12 +42,32 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
+// Liveness: confirms that the Node.js process is responding.
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Server is running',
     timestamp: new Date().toISOString(),
   });
+});
+
+// Readiness: confirms that the API can execute a query against PostgreSQL.
+app.get('/api/v1/ready', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    return res.status(200).json({
+      success: true,
+      message: 'Database connection is ready',
+    });
+  } catch (error) {
+    Sentry.captureException(error, {
+      tags: { component: 'kopag-database-readiness' },
+    });
+    return res.status(503).json({
+      success: false,
+      message: 'Database is not available',
+    });
+  }
 });
 
 app.use('/api/v1/auth', authRoutes);
@@ -62,7 +85,7 @@ app.use((err, req, res, next) => {
   if (!err.status || Number(err.status) >= 500) {
     Sentry.captureException(err, {
       tags: { component: 'kopag-api' },
-      extra: { method: req.method, path: req.originalUrl },
+      extra: { method: req.method, path: req.path },
     });
   }
 
