@@ -1,68 +1,45 @@
-# REST API Specification
+# REST API Specification - Kopag
 
-**Base URL:** `http://localhost:5000/api/v1`
+**Local base URL:** `http://localhost:5000/api/v1`
 
-All request bodies use JSON. Error responses use `{ "success": false, "message": "..." }`.
+Semua request menggunakan JSON. Endpoint inventaris membutuhkan header `Authorization: Bearer <accessToken>`.
 
-## Health Check
-`GET /health` requires no authentication.
+## Health & readiness
+- `GET /health`: liveness server.
+- `GET /ready`: memeriksa koneksi PostgreSQL dengan query sederhana.
 
 ## Authentication
-- `POST /auth/register` – register an EMPLOYEE account; body: `email`, `password`, `fullName`.
-- `POST /auth/login` – authenticate and return user, access token, and refresh token.
-- `POST /auth/refresh` – exchange a valid stored refresh token for a new access token.
-- `POST /auth/logout` – revoke the supplied refresh token.
-- `GET /auth/me` – return the current authenticated user; requires Bearer access token.
+- `POST /auth/register` body: `fullName`, `email`, `password`. Akun baru menggunakan role EMPLOYEE.
+- `POST /auth/login` body: `email`, `password`. Token tersedia pada `data.accessToken` dan `data.refreshToken`.
+- `GET /auth/me`: profil pengguna aktif.
+- `POST /auth/refresh`: body `refreshToken`.
+- `POST /auth/logout`: body `refreshToken`.
 
-A successful login response has the following structure:
-```json
-{
-  "success": true,
-  "message": "Login berhasil",
-  "data": {
-    "user": { "id": 1, "email": "owner@example.com", "fullName": "Owner", "role": "OWNER" },
-    "accessToken": "eyJ...",
-    "refreshToken": "eyJ..."
-  }
-}
-```
+## Categories
+- `GET /categories`: daftar kategori (OWNER/EMPLOYEE).
+- `POST /categories`: tambah kategori (OWNER), body `name`.
+- `PUT /categories/:id`: ubah kategori (OWNER), body `name`.
+- `DELETE /categories/:id`: hapus kategori (OWNER).
 
-## Reports
+## Products
+- `GET /products`: daftar barang. Query opsional: `search`, `category_id`, `status`.
+- `GET /products/:id`: detail barang.
+- `POST /products`: tambah barang (OWNER). Body: `name`, `category_id`, `description`, `stock`, `unit`, `production_date`, `expired_date`.
+- `PUT /products/:id`: ubah barang (OWNER).
+- `DELETE /products/:id`: hapus barang (OWNER).
 
-Both report endpoints require an access token and the `OWNER` role.
+Status dihitung berdasarkan tanggal kedaluwarsa zona waktu Asia/Jakarta:
+- `EXPIRED`: tanggal kedaluwarsa hari ini atau sebelumnya.
+- `MENDEKATI_EXPIRED`: tanggal kedaluwarsa dalam 30 hari.
+- `LAYAK_JUAL`: lebih dari 30 hari.
 
-### Dashboard
-`GET /reports/dashboard`
+## Stock & transactions
+- `POST /transactions/stock-in`: body `product_id`, `quantity`, `notes`.
+- `POST /transactions/stock-out`: body `product_id`, `quantity`, `notes`.
+- `GET /transactions`: riwayat transaksi.
+- `GET /expired`: daftar barang expired dan mendekati expired.
 
-Returns:
-```json
-{
-  "success": true,
-  "message": "Laporan dashboard berhasil diambil",
-  "data": {
-    "totalProducts": 12,
-    "totalStock": 250,
-    "layakJual": 8,
-    "mendekatiExpired": 3,
-    "expired": 1
-  }
-}
-```
+Pergerakan stok dijalankan dalam transaksi PostgreSQL agar pembaruan stok dan pencatatan riwayat tersimpan secara atomik. Barang expired tidak dapat dikeluarkan dan stok tidak boleh menjadi negatif.
 
-### Stock history
-`GET /reports/stock-history`
-
-Optional query parameters:
-- `page`: positive integer; default 1.
-- `limit`: integer 1–100; default 10.
-- `type`: `IN` or `OUT`.
-- `productId`: positive integer.
-- `from`, `to`: valid `YYYY-MM-DD` dates; both ends are inclusive.
-
-Example:
-`GET /reports/stock-history?page=1&limit=10&type=IN&from=2026-11-01&to=2026-11-04`
-
-Response data contains `items` and `pagination` (`page`, `limit`, `total`, `totalPages`).
-
-## Authorization
-Roles are `OWNER` and `EMPLOYEE`. Product and stock permissions must also be enforced by their respective routes when those modules are implemented.
+## Dashboard
+Frontend menghitung ringkasan dashboard dari daftar produk yang diterima dari database melalui `GET /products`. Tidak ada data contoh atau Local Storage untuk angka inventaris.
