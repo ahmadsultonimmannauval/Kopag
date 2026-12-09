@@ -1,0 +1,48 @@
+name: Kopag Project CI
+
+on:
+  pull_request:
+    paths:
+      - "Project 1/**"
+      - ".github/workflows/project1-ci.yml"
+  push:
+    branches:
+      - main
+      - "feat/**"
+    paths:
+      - "Project 1/**"
+      - ".github/workflows/project1-ci.yml"
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Project 1/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Run backend tests
+        env:
+          JWT_SECRET: test-only-secret-with-enough-length
+          NODE_ENV: test
+        run: npm test -- --runInBand
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Project 1/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "Project 1/frontend/package-lock.json"
+      - run: npm ci
+      - name: Build Angular application
+        run: npm run build
