@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService, CurrentUser } from '../core/auth.service';
+import { AuthService, CurrentUser } from '../../core/auth.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -32,7 +32,7 @@ import { AuthService, CurrentUser } from '../core/auth.service';
         </div>
       </aside>
       <main class="main-area">
-        <header class="topbar"><div><span class="topbar-label">KOPAG / INVENTARIS</span><strong>Manajemen Stok Expired</strong></div><div class="topbar-right"><span class="live-dot"></span> Terhubung ke API</div></header>
+        <header class="topbar"><div><span class="topbar-label">KOPAG / INVENTARIS</span><strong>Manajemen Stok Expired</strong></div><div class="topbar-right"><span class="live-dot"></span> Koneksi aplikasi</div></header>
         <div class="content-area"><router-outlet /></div>
       </main>
     </div>
