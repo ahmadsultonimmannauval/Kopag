@@ -10,7 +10,7 @@ Bagian utama proyek berada di dalam folder `Project 1/`:
 - `Project 1/frontend/` – aplikasi frontend menggunakan Angular.
 - `Project 1/docs/` – dokumentasi API, aturan validasi, kamus data, dan skema database.
 
-> Jalankan perintah dari direktori root repository, kecuali jika langkahnya secara eksplisit meminta masuk ke folder tertentu.
+Jalankan perintah dari direktori yang disebutkan pada setiap langkah. Jalur yang mengandung spasi ditulis menggunakan tanda kutip.
 
 ## Persyaratan
 
@@ -33,7 +33,7 @@ npm ci
 
 ### 2. Siapkan file environment
 
-Salin file contoh:
+Saat terminal berada di `Project 1/server/`, salin file contoh:
 
 Git Bash:
 ```bash
@@ -59,7 +59,7 @@ Buka `.env` dan sesuaikan nilai berikut dengan konfigurasi PostgreSQL lokal:
 
 ### 3. Siapkan database dan jalankan migrasi
 
-Pastikan database PostgreSQL sudah dibuat dan dapat diakses. Dari root repository, jalankan dua migrasi berikut secara berurutan. Ganti connection string contoh dengan milikmu:
+Pastikan database PostgreSQL sudah dibuat dan dapat diakses. Buka terminal dari root repository (bukan dari folder backend), lalu jalankan dua migrasi berikut secara berurutan. Ganti connection string contoh dengan milikmu:
 
 ```bash
 psql "postgresql://username:password@localhost:5432/database_name" -f "Project 1/server/migrations/001_initial_schema.sql"
@@ -70,10 +70,9 @@ Jalankan migrasi satu per satu sesuai urutan nomor file.
 
 ### 4. Jalankan backend
 
-Masuk kembali ke folder backend jika terminal saat ini berada di root repository:
+Kembali ke terminal yang berada di folder `Project 1/server/` setelah langkah instalasi dan konfigurasi, kemudian jalankan:
 
 ```bash
-cd "Project 1/server"
 npm run dev
 ```
 
@@ -101,7 +100,7 @@ npm start
 
 Secara default, Angular menjalankan development server di `http://localhost:4200`. Pastikan nilai `CORS_ORIGIN` pada konfigurasi backend mengizinkan origin frontend tersebut.
 
-Untuk membuat production build:
+Untuk membuat production build, jalankan dari folder `Project 1/frontend/`:
 
 ```bash
 npm run build
@@ -114,7 +113,7 @@ Workflow CI berada di `.github/workflows/ci.yaml`. Workflow ini memiliki dua job
 1. **Backend tests** – memasang dependensi dari lockfile backend dan menjalankan pengujian Jest.
 2. **Frontend build** – memasang dependensi dari lockfile Angular dan menjalankan build aplikasi.
 
-Workflow dijalankan ketika ada push ke branch `main`, `feat/**`, atau `fix/**), serta ketika ada pull request yang mengubah isi `Project 1/` atau file workflow CI. Hasil pemeriksaan dapat dilihat pada tab **Actions** di GitHub.
+Workflow dijalankan ketika ada push ke branch `main`, `feat/**`, atau `fix/**`, serta ketika ada pull request yang mengubah isi `Project 1/` atau file workflow CI. Hasil pemeriksaan dapat dilihat pada tab **Actions** di GitHub.
 
 Untuk pengujian CI, workflow menggunakan nilai `JWT_SECRET` khusus pengujian. Jangan menaruh secret produksi di dalam file workflow.
 
