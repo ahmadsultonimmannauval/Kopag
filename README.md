@@ -4,11 +4,11 @@ Kopag adalah aplikasi untuk membantu pengelolaan persediaan barang dan pemantaua
 
 ## Struktur proyek
 
-Struktur root menyediakan entry point `client/`, `server/`, dan `docs/` sesuai konvensi tugas. Source aplikasi yang sudah ada tetap berada di `Project 1/` agar tidak merusak path CI dan konfigurasi tim:
+Struktur root menyediakan entry point `client/mobile/`, `server/`, dan `docs/` sesuai konvensi tugas. Source aplikasi yang sudah ada tetap berada di `Project 1/` agar tidak merusak path CI dan konfigurasi tim:
 
-- `client/` – petunjuk menuju source frontend Angular aktif di `Project 1/frontend/`.
+- `client/mobile/` – entry point struktur client mobile; belum berisi implementasi aplikasi mobile.
 - `server/` – petunjuk menuju source backend aktif di `Project 1/server/`.
-- `docs/` – dokumentasi tata kelola dan bukti T21; dokumentasi teknis aplikasi tetap di `Project 1/docs/`.
+- `docs/` – dokumentasi tata kelola, hasil audit, dan bukti T21.
 - `Project 1/server/` – REST API menggunakan Express.js, PostgreSQL, dan JWT.
 - `Project 1/frontend/` – aplikasi frontend menggunakan Angular.
 - `Project 1/docs/` – dokumentasi API, aturan validasi, kamus data, dan skema database.
@@ -62,30 +62,24 @@ Buka `.env` dan sesuaikan nilai berikut dengan konfigurasi PostgreSQL lokal:
 
 ### 3. Siapkan database dan jalankan migrasi
 
-Pastikan database PostgreSQL sudah dibuat dan dapat diakses. Buka terminal dari root repository (bukan dari folder backend), lalu jalankan dua migrasi berikut secara berurutan. Ganti connection string contoh dengan milikmu:
+Pastikan database PostgreSQL sudah dibuat dan dapat diakses. Buka terminal dari root repository, lalu jalankan dua migrasi berikut secara berurutan. Ganti connection string contoh dengan milikmu:
 
 ```bash
 psql "postgresql://username:password@localhost:5432/database_name" -f "Project 1/server/migrations/001_initial_schema.sql"
 psql "postgresql://username:password@localhost:5432/database_name" -f "Project 1/server/migrations/002_inventory_and_roles.sql"
 ```
 
-Jalankan migrasi satu per satu sesuai urutan nomor file.
-
 ### 4. Jalankan backend
 
-Kembali ke terminal yang berada di folder `Project 1/server/` setelah langkah instalasi dan konfigurasi, kemudian jalankan:
+Dari folder `Project 1/server/`:
 
 ```bash
 npm run dev
 ```
 
-Contoh endpoint pemeriksaan kesehatan server:
-
-`GET http://localhost:5000/api/v1/health`
+Endpoint pemeriksaan kesehatan: `GET http://localhost:5000/api/v1/health`.
 
 ### 5. Jalankan pengujian backend
-
-Dari folder `Project 1/server/`:
 
 ```bash
 npm test -- --runInBand
@@ -93,7 +87,7 @@ npm test -- --runInBand
 
 ## Menyiapkan frontend Angular
 
-Buka terminal baru. Dari root repository:
+Buka terminal baru dari root repository:
 
 ```bash
 cd "Project 1/frontend"
@@ -101,40 +95,23 @@ npm ci
 npm start
 ```
 
-Secara default, Angular menjalankan development server di `http://localhost:4200`. Pastikan nilai `CORS_ORIGIN` pada konfigurasi backend mengizinkan origin frontend tersebut.
+Secara default, Angular menjalankan development server di `http://localhost:4200`. Pastikan nilai `CORS_ORIGIN` pada konfigurasi backend mengizinkan origin tersebut.
 
-Untuk membuat production build, jalankan dari folder `Project 1/frontend/`:
+Untuk production build:
 
 ```bash
 npm run build
 ```
 
-## Continuous Integration (GitHub Actions)
+## Continuous Integration
 
-Workflow CI berada di `.github/workflows/ci.yaml`. Workflow ini memiliki dua job:
+Workflow CI berada di `.github/workflows/ci.yaml` dengan dua job: **Backend tests** dan **Frontend build**. Workflow secret scanning berada di `.github/workflows/secret-scan.yml` dan menggunakan Gitleaks untuk memeriksa perubahan dan riwayat yang tersedia pada checkout penuh.
 
-1. **Backend tests** – memasang dependensi dari lockfile backend dan menjalankan pengujian Jest.
-2. **Frontend build** – memasang dependensi dari lockfile Angular dan menjalankan build aplikasi.
+## Dokumentasi Tugas 21
 
-Workflow dijalankan ketika ada push ke branch `main`, `feat/**`, atau `fix/**`, serta ketika ada pull request yang mengubah isi `Project 1/`, folder root `client/`, `server/`, `docs/`, atau konfigurasi `.github/`. Hasil pemeriksaan dapat dilihat pada tab **Actions** di GitHub.
+- [Tata kelola repository](docs/devops-governance.md)
+- [Audit keamanan](docs/security-audit.md)
+- [Bukti GitHub Flow anggota tim](docs/github-flow-evidence.md)
+- [Checklist bukti T21](docs/t21-evidence-checklist.md)
 
-Untuk pengujian CI, workflow menggunakan nilai `JWT_SECRET` khusus pengujian. Jangan menaruh secret produksi di dalam file workflow.
-
-## Dokumentasi
-
-Dokumentasi teknis tambahan tersedia di `Project 1/docs/`, antara lain:
-
-- [Spesifikasi API](Project%201/docs/api_specification.md)
-- [Kamus data](Project%201/docs/data_dictionary.md)
-- [Aturan validasi form](Project%201/docs/client_form_validation_rules.md)
-- [Skema database (SQL)](Project%201/docs/database_schema.sql)
-- [Dokumentasi fitur laporan](Project%201/docs/progress-8-reports.md)
-
-## Catatan arsitektur
-
-Implementasi backend yang ada di repository menggunakan Express.js, PostgreSQL, dan JWT. Frontend Angular berada di `Project 1/frontend/`. Pastikan keputusan arsitektur dan cakupan fitur tetap dikonfirmasi oleh tim dan disesuaikan dengan ketentuan dosen sebelum dinyatakan sebagai implementasi final.
-
-
-## Tata kelola Tugas 21
-
-Panduan GitHub Flow, branch protection, dan checklist bukti DevOps & QA tersedia di [docs/devops-governance.md](docs/devops-governance.md) dan [docs/t21-evidence-checklist.md](docs/t21-evidence-checklist.md). Folder root `client/` dan `server/` mengarahkan ke source aplikasi yang tetap berada di `Project 1/`.
+Dokumentasi teknis aplikasi tetap tersedia pada `Project 1/docs/`.
