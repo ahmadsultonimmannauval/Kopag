@@ -10,7 +10,8 @@ Dokumen ini mencatat tata kelola repository Kopag untuk mendukung kolaborasi mel
 - Branch utama: `main`
 - Branch ruleset: `main`, enforcement aktif, target `refs/heads/main`
 - Review: Pull Request wajib, minimal 1 approval, approval lama dibatalkan setelah push baru, tidak ada bypass actor.
-- CI: backend tests dan frontend Angular build berjalan melalui GitHub Actions.
+- CI: backend tests, frontend Angular build, dan Gitleaks berjalan melalui GitHub Actions.
+- Database baseline: PostgreSQL melalui package `pg` dan `DATABASE_URL`; provider cloud dan konektivitas live belum dapat diverifikasi dari branch `main`.
 - Secret scanning tambahan: workflow Gitleaks ada di `.github/workflows/secret-scan.yml`; hasilnya harus dilihat pada tab Actions.
 
 ## Struktur proyek
@@ -80,4 +81,4 @@ Ruleset `main` telah diverifikasi aktif di GitHub dengan konfigurasi:
 - Tidak ada bypass actor; current user cannot bypass.
 - Mencegah penghapusan branch dan force push.
 
-Screenshot halaman ruleset tetap perlu disimpan sebagai bukti laporan tugas. Status check CI belum diwajibkan oleh ruleset ini; nama check harus dipastikan stabil terlebih dahulu sebelum dijadikan persyaratan merge.
+Baseline PostgreSQL dan kebutuhan verifikasi cloud dicatat pada [cloud-database-baseline.md](cloud-database-baseline.md). Screenshot halaman ruleset tetap perlu disimpan sebagai bukti laporan tugas. **Catatan gap terhadap contoh tugas:** ruleset saat ini belum memiliki rule `required_status_checks`. Job CI yang tersedia bernama `Backend tests`, `Frontend build`, dan `Secret scan (Gitleaks)`, tetapi belum diwajibkan oleh ruleset sebelum merge. Pengaturan wajib status checks masih harus ditambahkan pada halaman Rulesets GitHub.
