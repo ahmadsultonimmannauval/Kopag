@@ -16,6 +16,7 @@ Gunakan checklist ini untuk menyiapkan bukti yang benar-benar berasal dari repos
 - [x] Minimal 1 approval diwajibkan.
 - [x] Stale approval dibatalkan setelah commit baru.
 - [x] Bypass tidak diizinkan.
+- [ ] Wajibkan status checks CI (`Backend tests`, `Frontend build`, `Secret scan (Gitleaks)`) pada ruleset; saat ini belum disetel.
 - [ ] Simpan screenshot halaman ruleset aktif untuk laporan.
 
 ## GitHub Flow per anggota
@@ -30,10 +31,20 @@ Bukti branch, commit Conventional Commit, PR, review anggota lain, dan merge ter
 - [x] Tree `main` diperiksa untuk file environment aktual; hanya `.env.example` yang ditemukan.
 - [x] Contoh environment diperiksa dan berisi placeholder.
 - [x] Gitleaks full-history scan pada PR #23 Run #23: 82 commits scanned, no leaks found.
+- [x] Gitleaks full-history scan ulang pada Run #24: 84 commits scanned, no leaks found.
 - [ ] Pemilik memeriksa Security → Secret Scanning pada GitHub dan menyimpan screenshot status serta jumlah alert.
 - [ ] Jika secret ditemukan oleh pemindaian, lakukan rotasi/revoke dan catat tindak lanjutnya.
 - [ ] Pemilik memeriksa Security → Secret Scanning pada GitHub dan menyimpan screenshot status fitur serta jumlah alert.
 - [ ] Simpan screenshot/log Gitleaks Run #23. Hasil scan tidak menjadi sertifikasi bahwa native GitHub Secret Scanning aktif.
+
+## Cloud Database Baseline
+- [x] Backend menggunakan PostgreSQL package `pg` dan `DATABASE_URL`.
+- [x] `.env.example` server berisi placeholder koneksi, bukan kredensial aktual.
+- [ ] Provider cloud PostgreSQL dan status proyek aktif dikonfirmasi oleh tim.
+- [ ] Simpan screenshot dashboard provider dan hasil `SELECT NOW()` dari runtime cloud dengan nilai rahasia disamarkan.
+- [ ] Buat pengujian koneksi/migrasi ke database staging atau test terisolasi.
+- [ ] Tinjau SSL produksi (`rejectUnauthorized: false`) bersama provider dan ubah dengan pengujian yang tepat.
+- [ ] Selaraskan `Project 1/client/.env.example` (`VITE_API_BASE_URL`) dengan frontend Angular aktif atau hapus file lama jika tidak digunakan.
 
 ## CI dan QA
 - [x] Backend tests lulus pada GitHub Actions Run #19, PR #22.
