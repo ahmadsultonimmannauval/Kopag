@@ -141,3 +141,9 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+# Additional cross-platform and Android/Java artifacts
+build/
+.gradle/
+*.jks
+*.keystore
+local.properties

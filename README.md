@@ -1,54 +1,140 @@
-# Kopag pagi
 # Kopag – Expired Stock Management System
 
-Backend progress is developed in the `server/` directory using the repository's current Express + PostgreSQL + JWT implementation.
+Kopag adalah aplikasi untuk membantu pengelolaan persediaan barang dan pemantauan tanggal kedaluwarsa. Repository ini memuat backend Express.js, frontend Angular, serta dokumentasi proyek.
 
-## Setup Backend
+## Struktur proyek
 
-### Requirements
-- Node.js and npm
-- PostgreSQL
-- `psql` available in terminal
+Struktur root menyediakan entry point `client/`, `server/`, dan `docs/` sesuai konvensi tugas. Source aplikasi yang sudah ada tetap berada di `Project 1/` agar tidak merusak path CI dan konfigurasi tim:
 
-### 1. Install dependencies
-```powershell
-cd server
-npm install
+- `client/` – petunjuk menuju source frontend Angular aktif di `Project 1/frontend/`.
+- `server/` – petunjuk menuju source backend aktif di `Project 1/server/`.
+- `docs/` – dokumentasi tata kelola dan bukti T21; dokumentasi teknis aplikasi tetap di `Project 1/docs/`.
+- `Project 1/server/` – REST API menggunakan Express.js, PostgreSQL, dan JWT.
+- `Project 1/frontend/` – aplikasi frontend menggunakan Angular.
+- `Project 1/docs/` – dokumentasi API, aturan validasi, kamus data, dan skema database.
+
+Jalankan perintah dari direktori yang disebutkan pada setiap langkah. Jalur yang mengandung spasi ditulis menggunakan tanda kutip.
+
+## Persyaratan
+
+- Node.js 22 (disarankan versi 22 LTS).
+- npm yang disertakan dengan Node.js.
+- PostgreSQL.
+- PostgreSQL command-line tools (`psql`) untuk menjalankan migrasi database.
+- Git untuk mengambil repository.
+
+## Menyiapkan backend
+
+### 1. Masuk ke folder backend dan pasang dependensi
+
+Dari root repository:
+
+```bash
+cd "Project 1/server"
+npm ci
 ```
 
-### 2. Configure environment
-Copy `.env.example` to `.env` inside the `server` directory and set:
-- `DATABASE_URL`
-- `JWT_SECRET` (use a long, random value)
-- `CORS_ORIGIN` (frontend origin)
+### 2. Siapkan file environment
 
-Never commit `.env`.
+Saat terminal berada di `Project 1/server/`, salin file contoh:
 
-### 3. Create database schema
-Run both migrations from the repository root, in this order:
-```powershell
-psql "postgresql://username:password@localhost:5432/database_name" -f server/migrations/001_initial_schema.sql
-psql "postgresql://username:password@localhost:5432/database_name" -f server/migrations/002_inventory_and_roles.sql
+Git Bash:
+```bash
+cp .env.example .env
 ```
 
-### 4. Start the backend
+PowerShell:
 ```powershell
-cd server
+Copy-Item .env.example .env
+```
+
+Buka `.env` dan sesuaikan nilai berikut dengan konfigurasi PostgreSQL lokal:
+
+- `PORT` – port server backend (contoh: `5000`).
+- `DATABASE_URL` – connection string PostgreSQL.
+- `JWT_SECRET` – secret acak yang kuat untuk pengembangan lokal.
+- `JWT_EXPIRES_IN` – masa berlaku access token.
+- `REFRESH_TOKEN_EXPIRES_IN` – masa berlaku refresh token.
+- `NODE_ENV` – gunakan `development` untuk pengembangan lokal.
+- `CORS_ORIGIN` – origin frontend lokal; nilai contoh pada file adalah `http://localhost:4200`.
+
+**Keamanan:** jangan commit file `.env`, password database, token, atau secret ke repository. Gunakan `.env.example` hanya untuk nama variabel dan contoh nilai non-rahasia.
+
+### 3. Siapkan database dan jalankan migrasi
+
+Pastikan database PostgreSQL sudah dibuat dan dapat diakses. Buka terminal dari root repository (bukan dari folder backend), lalu jalankan dua migrasi berikut secara berurutan. Ganti connection string contoh dengan milikmu:
+
+```bash
+psql "postgresql://username:password@localhost:5432/database_name" -f "Project 1/server/migrations/001_initial_schema.sql"
+psql "postgresql://username:password@localhost:5432/database_name" -f "Project 1/server/migrations/002_inventory_and_roles.sql"
+```
+
+Jalankan migrasi satu per satu sesuai urutan nomor file.
+
+### 4. Jalankan backend
+
+Kembali ke terminal yang berada di folder `Project 1/server/` setelah langkah instalasi dan konfigurasi, kemudian jalankan:
+
+```bash
 npm run dev
 ```
 
-Health check: `GET http://localhost:5000/api/v1/health`
+Contoh endpoint pemeriksaan kesehatan server:
 
-### 5. Run tests
-```powershell
+`GET http://localhost:5000/api/v1/health`
+
+### 5. Jalankan pengujian backend
+
+Dari folder `Project 1/server/`:
+
+```bash
 npm test -- --runInBand
 ```
 
-## Progress 8 – Reports
-- `GET /api/v1/reports/dashboard` – OWNER-only dashboard counts.
-- `GET /api/v1/reports/stock-history` – OWNER-only paginated stock history with optional filters.
+## Menyiapkan frontend Angular
 
-See [Progress 8 report documentation](docs/progress-8-reports.md) and [API specification](docs/api_specification.md).
+Buka terminal baru. Dari root repository:
 
-## Architecture note
-The lecturer-provided guide supplied with this project describes Supabase, Supabase Auth, and RLS. The checked-in backend is currently Express + PostgreSQL + JWT. The team should confirm this architecture choice with the lecturer before claiming it fully matches the guide.
+```bash
+cd "Project 1/frontend"
+npm ci
+npm start
+```
+
+Secara default, Angular menjalankan development server di `http://localhost:4200`. Pastikan nilai `CORS_ORIGIN` pada konfigurasi backend mengizinkan origin frontend tersebut.
+
+Untuk membuat production build, jalankan dari folder `Project 1/frontend/`:
+
+```bash
+npm run build
+```
+
+## Continuous Integration (GitHub Actions)
+
+Workflow CI berada di `.github/workflows/ci.yaml`. Workflow ini memiliki dua job:
+
+1. **Backend tests** – memasang dependensi dari lockfile backend dan menjalankan pengujian Jest.
+2. **Frontend build** – memasang dependensi dari lockfile Angular dan menjalankan build aplikasi.
+
+Workflow dijalankan ketika ada push ke branch `main`, `feat/**`, atau `fix/**`, serta ketika ada pull request yang mengubah isi `Project 1/`, folder root `client/`, `server/`, `docs/`, atau konfigurasi `.github/`. Hasil pemeriksaan dapat dilihat pada tab **Actions** di GitHub.
+
+Untuk pengujian CI, workflow menggunakan nilai `JWT_SECRET` khusus pengujian. Jangan menaruh secret produksi di dalam file workflow.
+
+## Dokumentasi
+
+Dokumentasi teknis tambahan tersedia di `Project 1/docs/`, antara lain:
+
+- [Spesifikasi API](Project%201/docs/api_specification.md)
+- [Kamus data](Project%201/docs/data_dictionary.md)
+- [Aturan validasi form](Project%201/docs/client_form_validation_rules.md)
+- [Skema database (SQL)](Project%201/docs/database_schema.sql)
+- [Dokumentasi fitur laporan](Project%201/docs/progress-8-reports.md)
+
+## Catatan arsitektur
+
+Implementasi backend yang ada di repository menggunakan Express.js, PostgreSQL, dan JWT. Frontend Angular berada di `Project 1/frontend/`. Pastikan keputusan arsitektur dan cakupan fitur tetap dikonfirmasi oleh tim dan disesuaikan dengan ketentuan dosen sebelum dinyatakan sebagai implementasi final.
+
+
+## Tata kelola Tugas 21
+
+Panduan GitHub Flow, branch protection, dan checklist bukti DevOps & QA tersedia di [docs/devops-governance.md](docs/devops-governance.md) dan [docs/t21-evidence-checklist.md](docs/t21-evidence-checklist.md). Folder root `client/` dan `server/` mengarahkan ke source aplikasi yang tetap berada di `Project 1/`.
