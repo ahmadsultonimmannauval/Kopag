@@ -41,7 +41,9 @@ File server berisi placeholder seperti `username:password@host` dan nilai pengga
 
 Workflow `.github/workflows/secret-scan.yml` ditambahkan untuk menjalankan Gitleaks pada Pull Request, push ke `main`, jadwal mingguan, dan pemicu manual. Checkout menggunakan `fetch-depth: 0` agar riwayat Git tersedia untuk pemindaian.
 
-**Hasil awal Action pada PR #23:** job Gitleaks selesai dengan status success dan log melaporkan `no leaks found`, tetapi log menunjukkan rentang PR sebanyak 9 commit yang discan. Ini belum menjadi bukti full-history. Karena itu workflow diperbarui untuk menjalankan perintah Gitleaks CLI dengan `--log-opts="--all"` setelah Action menginstal Gitleaks 8.24.3. Status full-history baru boleh dinyatakan lulus setelah job hasil pembaruan ini selesai dan log mengonfirmasi jumlah commit yang diperiksa.
+**Hasil full-history scan PR #23:** GitHub Actions Run #23 selesai dengan status success. Gitleaks versi 8.24.3 dijalankan setelah checkout penuh (`fetch-depth: 0`) dengan perintah `gitleaks git --redact --verbose --log-opts="--all" .`. Log menyatakan **82 commits scanned** (sekitar 810.95 KB) dan **no leaks found**. Job `Secret scan (Gitleaks)` sukses; backend tests dan frontend build pada run yang sama juga sukses.
+
+Gitleaks Action juga menjalankan pemindaian rentang perubahan PR (12 commit) dan melaporkan no leaks found. Hasil full-history di atas merupakan pemeriksaan yang lebih luas atas commit yang dapat dijangkau melalui refs hasil checkout workflow.
 
 ## Native GitHub Secret Scanning
 
@@ -58,6 +60,6 @@ Simpan screenshot yang menunjukkan status fitur dan jumlah alert (termasuk bila 
 3. Tentukan bersama tim apakah riwayat Git perlu dibersihkan. Jangan rewrite history tanpa koordinasi karena akan mengubah SHA commit dan memengaruhi branch kolaborator.
 4. Catat incident, rotasi, dan hasil verifikasi tanpa menuliskan kembali nilai rahasia.
 
-## Kesimpulan sementara
+## Kesimpulan
 
-Audit heuristik manual tidak menemukan bukti kuat adanya kredensial produksi pada 49 commit yang diperiksa. Audit belum final sampai workflow Gitleaks selesai dan pemilik repository menyimpan bukti dari halaman native GitHub Secret Scanning.
+Audit heuristik manual atas 49 commit tidak menemukan bukti kuat adanya kredensial produksi. Gitleaks full-history scan pada Run #23 memeriksa 82 commit yang dapat dijangkau oleh checkout workflow dan melaporkan no leaks found. Status native GitHub Secret Scanning dan bukti screenshot halaman Security masih perlu diverifikasi oleh pemilik repository.
