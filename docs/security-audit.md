@@ -41,7 +41,7 @@ File server berisi placeholder seperti `username:password@host` dan nilai pengga
 
 Workflow `.github/workflows/secret-scan.yml` ditambahkan untuk menjalankan Gitleaks pada Pull Request, push ke `main`, jadwal mingguan, dan pemicu manual. Checkout menggunakan `fetch-depth: 0` agar riwayat Git tersedia untuk pemindaian.
 
-**Status hasil workflow:** menunggu hasil run pertama pada PR yang menambahkan workflow ini. Jangan menyatakan pemindaian otomatis lulus sebelum run berstatus `success` dan log-nya diperiksa.
+**Hasil awal Action pada PR #23:** job Gitleaks selesai dengan status success dan log melaporkan `no leaks found`, tetapi log menunjukkan rentang PR sebanyak 9 commit yang discan. Ini belum menjadi bukti full-history. Karena itu workflow diperbarui untuk menjalankan perintah Gitleaks CLI dengan `--log-opts="--all"` setelah Action menginstal Gitleaks 8.24.3. Status full-history baru boleh dinyatakan lulus setelah job hasil pembaruan ini selesai dan log mengonfirmasi jumlah commit yang diperiksa.
 
 ## Native GitHub Secret Scanning
 
