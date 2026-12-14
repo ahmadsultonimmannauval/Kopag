@@ -29,10 +29,11 @@ Bukti branch, commit Conventional Commit, PR, review anggota lain, dan merge ter
 - [x] Pemeriksaan heuristik manual atas 49 commit.
 - [x] Tree `main` diperiksa untuk file environment aktual; hanya `.env.example` yang ditemukan.
 - [x] Contoh environment diperiksa dan berisi placeholder.
-- [ ] Gitleaks workflow run pertama selesai dengan status success dan hasil diperiksa.
+- [x] Gitleaks full-history scan pada PR #23 Run #23: 82 commits scanned, no leaks found.
 - [ ] Pemilik memeriksa Security → Secret Scanning pada GitHub dan menyimpan screenshot status serta jumlah alert.
 - [ ] Jika secret ditemukan oleh pemindaian, lakukan rotasi/revoke dan catat tindak lanjutnya.
-- [ ] Simpan screenshot atau log hasil pemindaian. Audit heuristik manual bukan sertifikasi bebas kebocoran.
+- [ ] Pemilik memeriksa Security → Secret Scanning pada GitHub dan menyimpan screenshot status fitur serta jumlah alert.
+- [ ] Simpan screenshot/log Gitleaks Run #23. Hasil scan tidak menjadi sertifikasi bahwa native GitHub Secret Scanning aktif.
 
 ## CI dan QA
 - [x] Backend tests lulus pada GitHub Actions Run #19, PR #22.
