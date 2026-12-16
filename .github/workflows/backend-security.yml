@@ -1,0 +1,62 @@
+name: Backend Security Verification
+
+on:
+  push:
+    branches:
+      - "fix/server-security-hardening"
+  pull_request:
+    branches:
+      - "feat/meeting-13-fullstack-frontend"
+    paths:
+      - "Project 1/server/**"
+      - ".github/workflows/backend-security.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  backend-security:
+    name: Lockfile, dependency audit, and backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Project 1/server
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Regenerate package lockfile
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Commit synchronized lockfile when needed
+        working-directory: .
+        run: |
+          if ! git diff --quiet -- "Project 1/server/package-lock.json"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "Project 1/server/package-lock.json"
+            git commit -m "chore(server): synchronize npm lockfile"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
+          else
+            echo "package-lock.json is already synchronized."
+          fi
+
+      - name: Install exact locked dependencies
+        run: npm ci
+
+      - name: Audit vulnerable dependencies
+        run: npm audit --audit-level=high
+
+      - name: Run backend tests
+        env:
+          JWT_SECRET: test-only-secret-with-enough-length
+          NODE_ENV: test
+        run: npm test -- --runInBand
