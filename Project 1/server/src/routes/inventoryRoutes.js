@@ -14,7 +14,7 @@ const productStatusSql = `CASE
   ELSE 'LAYAK_JUAL'
 END`;
 
-const positiveId = (value) => /^\\d+$/.test(String(value)) && Number(value) > 0;
+const positiveId = (value) => /^\d+$/.test(String(value)) && Number(value) > 0;
 const positiveNumber = (value) => Number.isSafeInteger(Number(value)) && Number(value) > 0;
 
 // Categories
