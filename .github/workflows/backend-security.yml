@@ -32,10 +32,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Refresh lockfile and apply non-breaking dependency fixes
+      - name: Refresh lockfile and apply available non-breaking fixes
         run: |
           npm install --package-lock-only --ignore-scripts
-          npm audit fix --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts || true
 
       - name: Commit updated lockfile when needed
         run: |
@@ -50,7 +50,7 @@ jobs:
       - name: Install exact locked dependencies
         run: npm ci
 
-      - name: Audit vulnerable dependencies
+      - name: Audit high and critical vulnerabilities
         run: npm audit --audit-level=high
 
       - name: Run backend tests
