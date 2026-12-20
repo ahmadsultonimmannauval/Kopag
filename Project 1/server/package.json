@@ -7,7 +7,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "jest --coverage",
-    "lint": "node scripts/check-syntax.js",
+    "lint": "npx --yes eslint@9.39.1 src tests scripts",
     "audit": "npm audit --audit-level=high"
   },
   "dependencies": {
