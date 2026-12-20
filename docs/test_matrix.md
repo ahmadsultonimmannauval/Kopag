@@ -28,7 +28,7 @@ Dokumen ini memetakan skenario pengujian awal untuk Sprint 1. Jalankan perintah 
 ## 3. Catatan cakupan dan batasan
 
 - QA-001 memeriksa sintaks JavaScript, bukan pengganti review kualitas desain, keamanan, atau kompleksitas kode.
-- QA-002 memeriksa dependency yang tercatat pada lockfile; temuan perlu ditinjau sebelum melakukan upgrade.
+- QA-002 memeriksa dependency yang tercatat pada lockfile; temuan perlu ditinjau sebelum melakukan upgrade. Pada GitHub Actions Run #43 (20 Desember 2026), pemeriksaan awal menemukan 28 advisories (23 moderate, 3 high, 2 critical), sehingga audit sengaja menggagalkan job sampai dependency diperbaiki. Lihat [Run #43](https://github.com/ahmadsultonimmannauval/Kopag/actions/runs/50570085776).
 - QA-003 hanya membuktikan test yang benar-benar tersedia dan dijalankan oleh Jest. Skenario QA-006 sampai QA-013 adalah target uji fungsional dan belum otomatis dianggap terimplementasi.
 - Uji register/login perlu menggunakan database dan akun khusus pengujian. Jangan memakai data pengguna nyata atau menuliskan password/token pada bukti.
 - Pengujian integrasi database memerlukan konfigurasi environment yang aman. Jangan commit file `.env`, kredensial, atau secret.
