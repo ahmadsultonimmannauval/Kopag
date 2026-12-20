@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "jest --coverage"
+    "test": "jest --coverage",
+    "lint": "node scripts/check-syntax.js",
+    "audit": "npm audit --audit-level=high"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
