@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend tests
+    name: Backend quality and tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,6 +44,12 @@ jobs:
       - name: Install backend dependencies
         run: npm ci
 
+      - name: Check JavaScript syntax
+        run: npm run lint
+
+      - name: Audit backend dependencies
+        run: npm run audit
+
       - name: Run backend tests
         env:
           JWT_SECRET: test-only-secret-with-enough-length
@@ -51,7 +57,7 @@ jobs:
         run: npm test -- --runInBand
 
   frontend:
-    name: Frontend build
+    name: Frontend lint and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -69,6 +75,9 @@ jobs:
 
       - name: Install frontend dependencies
         run: npm ci
+
+      - name: Run Angular ESLint
+        run: npm run lint
 
       - name: Build Angular application
         run: npm run build
