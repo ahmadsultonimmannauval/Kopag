@@ -6,26 +6,54 @@ on:
       - main
       - "feat/**"
       - "fix/**"
+      - "chore/**"
+      - "audit/**"
+      - "docs/**"
     paths:
       - "Project 1/**"
+      - "expired-stock-app/**"
       - "client/**"
       - "server/**"
       - "docs/**"
       - ".github/**"
+      - "README.md"
+      - ".gitignore"
   pull_request:
     paths:
       - "Project 1/**"
+      - "expired-stock-app/**"
       - "client/**"
       - "server/**"
       - "docs/**"
       - ".github/**"
+      - "README.md"
+      - ".gitignore"
+  workflow_dispatch:
+
+concurrency:
+  group: kopag-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  secret-scan:
+    name: Secret scanning (full Git history)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository with Gitleaks
+        uses: gitleaks/gitleaks-action@v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   backend:
-    name: Backend quality and tests
+    name: Backend quality, tests, and dependency audit
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,7 +72,7 @@ jobs:
       - name: Install backend dependencies
         run: npm ci
 
-      - name: Check JavaScript syntax
+      - name: Run backend ESLint
         run: npm run lint
 
       - name: Run backend tests
@@ -57,7 +85,7 @@ jobs:
         run: npm run audit
 
   frontend:
-    name: Frontend lint and build
+    name: Frontend lint, tests, and production build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -79,5 +107,31 @@ jobs:
       - name: Run Angular ESLint
         run: npm run lint
 
+      - name: Run Angular unit tests
+        run: npm test -- --watch=false
+
       - name: Build Angular application
+        run: npm run build
+
+  expired-stock-app:
+    name: Expired Stock App dependency and build checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: expired-stock-app
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "expired-stock-app/package-lock.json"
+
+      - name: Install app dependencies
+        run: npm ci
+
+      - name: Build application
         run: npm run build
