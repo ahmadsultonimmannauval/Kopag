@@ -111,14 +111,18 @@ npm run build
 
 ## Continuous Integration (GitHub Actions)
 
-Workflow CI berada di `.github/workflows/ci.yaml`. Workflow ini memiliki dua job:
+Workflow CI berada di `.github/workflows/ci.yaml`. Workflow menjalankan quality gates berikut:
 
-1. **Backend tests** – memasang dependensi dari lockfile backend dan menjalankan pengujian Jest.
-2. **Frontend build** – memasang dependensi dari lockfile Angular dan menjalankan build aplikasi.
+1. **Secret scanning** – Gitleaks memindai riwayat Git penuh (`fetch-depth: 0`).
+2. **Backend** – ESLint, Jest/Supertest, dan `npm audit --audit-level=high`.
+3. **Frontend Angular** – ESLint, unit tests, dan production build.
+4. **Expired Stock App** – instalasi dependency dari lockfile dan production build.
 
-Workflow dijalankan ketika ada push ke branch `main`, `feat/**`, atau `fix/**`, serta ketika ada pull request yang mengubah isi `Project 1/`, folder root `client/`, `server/`, `docs/`, atau konfigurasi `.github/`. Hasil pemeriksaan dapat dilihat pada tab **Actions** di GitHub.
+Dependabot diatur melalui `.github/dependabot.yml` untuk memantau dependency npm pada backend, frontend, aplikasi terpisah, dan GitHub Actions.
 
-Untuk pengujian CI, workflow menggunakan nilai `JWT_SECRET` khusus pengujian. Jangan menaruh secret produksi di dalam file workflow.
+Workflow berjalan pada push branch kerja yang ditentukan, pull request, serta dapat dijalankan manual melalui `workflow_dispatch`. Hasil pemeriksaan dapat dilihat pada tab **Actions** di GitHub.
+
+Untuk pengujian CI, workflow menggunakan nilai `JWT_SECRET` khusus pengujian. Jangan menaruh secret produksi di dalam file workflow. Audit dependency yang gagal pada kerentanan High/Critical harus ditangani, bukan dilewati atau disembunyikan.
 
 ## Dokumentasi
 
