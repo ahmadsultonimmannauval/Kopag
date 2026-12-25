@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1050" viewBox="0 0 1500 1050">
+<defs>
+  <style>
+    .title{font:700 28px Arial,sans-serif;fill:#16324f}
+    .sub{font:16px Arial,sans-serif;fill:#52606d}
+    .head{font:700 18px Arial,sans-serif;fill:#fff}
+    .field{font:14px Arial,sans-serif;fill:#17212b}
+    .type{font:13px Arial,sans-serif;fill:#475569}
+    .tag{font:700 12px Arial,sans-serif;fill:#0f766e}
+    .fk{font:700 12px Arial,sans-serif;fill:#b45309}
+    .card{fill:#f8fafc;stroke:#334155;stroke-width:2}
+    .header{fill:#245a81}
+    .rel{fill:none;stroke:#64748b;stroke-width:2.5}
+    .note{font:14px Arial,sans-serif;fill:#52606d}
+  </style>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
+</defs>
+<rect width="1500" height="1050" fill="#ffffff"/>
+<text x="750" y="45" text-anchor="middle" class="title">KOPAG — DATABASE ENTITY RELATIONSHIP DIAGRAM</text>
+<text x="750" y="75" text-anchor="middle" class="sub">Expired Stock Management System | PostgreSQL</text>
+
+<!-- Relationships -->
+<path class="rel" marker-end="url(#arrow)" d="M430 245 H500 V245 H560"/>
+<text x="445" y="232" class="note">1</text><text x="525" y="232" class="note">N</text>
+<path class="rel" marker-end="url(#arrow)" d="M1160 365 V420 H790 V470"/>
+<text x="1172" y="390" class="note">1</text><text x="800" y="450" class="note">N</text>
+<path class="rel" marker-end="url(#arrow)" d="M980 650 H1050"/>
+<text x="990" y="638" class="note">1</text><text x="1032" y="638" class="note">N</text>
+<path class="rel" marker-end="url(#arrow)" d="M980 825 H1020 V900 H1050"/>
+<text x="990" y="813" class="note">1</text><text x="1032" y="888" class="note">N</text>
+<path class="rel" marker-end="url(#arrow)" d="M240 420 V700 H1025 V650 H1050"/>
+<text x="250" y="440" class="note">1</text><text x="1030" y="638" class="note">N</text>
+
+<!-- users -->
+<g transform="translate(40 130)">
+ <rect class="card" width="390" height="290" rx="10"/><rect class="header" width="390" height="42" rx="10"/><rect class="header" y="28" width="390" height="14"/>
+ <text x="16" y="27" class="head">users</text>
+ <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="372" y="68" text-anchor="end" class="type">SERIAL</text>
+ <text x="60" y="98" class="field">email</text><text x="372" y="98" text-anchor="end" class="type">VARCHAR(255) UNIQUE</text>
+ <text x="60" y="128" class="field">password_hash</text><text x="372" y="128" text-anchor="end" class="type">VARCHAR(255)</text>
+ <text x="60" y="158" class="field">full_name</text><text x="372" y="158" text-anchor="end" class="type">VARCHAR(255)</text>
+ <text x="60" y="188" class="field">role</text><text x="372" y="188" text-anchor="end" class="type">VARCHAR(50)</text>
+ <text x="60" y="218" class="field">created_at</text><text x="372" y="218" text-anchor="end" class="type">TIMESTAMP</text>
+ <text x="60" y="248" class="field">updated_at</text><text x="372" y="248" text-anchor="end" class="type">TIMESTAMP</text>
+</g>
+<!-- refresh_tokens -->
+<g transform="translate(560 130)">
+ <rect class="card" width="360" height="235" rx="10"/><rect class="header" width="360" height="42" rx="10"/><rect class="header" y="28" width="360" height="14"/>
+ <text x="16" y="27" class="head">refresh_tokens</text>
+ <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="342" y="68" text-anchor="end" class="type">SERIAL</text>
+ <text x="16" y="98" class="fk">FK</text><text x="60" y="98" class="field">user_id</text><text x="342" y="98" text-anchor="end" class="type">INTEGER</text>
+ <text x="60" y="128" class="field">token</text><text x="342" y="128" text-anchor="end" class="type">VARCHAR(500)</text>
+ <text x="60" y="158" class="field">expires_at</text><text x="342" y="158" text-anchor="end" class="type">TIMESTAMP</text>
+ <text x="60" y="188" class="field">created_at</text><text x="342" y="188" text-anchor="end" class="type">TIMESTAMP</text>
+</g>
+<!-- categories -->
+<g transform="translate(1050 130)">
+ <rect class="card" width="400" height="235" rx="10"/><rect class="header" width="400" height="42" rx="10"/><rect class="header" y="28" width="400" height="14"/>
+ <text x="16" y="27" class="head">categories</text>
+ <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="382" y="68" text-anchor="end" class="type">SERIAL</text>
+ <text x="60" y="98" class="field">uuid</text><text x="382" y="98" text-anchor="end" class="type">UUID UNIQUE</text>
+ <text x="60" y="128" class="field">name</text><text x="382" y="128" text-anchor="end" class="type">VARCHAR(120) UNIQUE</text>
+ <text x="60" y="158" class="field">created_at</text><text x="382" y="158" text-anchor="end" class="type">TIMESTAMPTZ</text>
+ <text x="60" y="188" class="field">updated_at</text><text x="382" y="188" text-anchor="end" class="type">TIMESTAMPTZ</text>
+</g>
+<!-- products -->
+<g transform="translate(560 470)">
+ <rect class="card" width="420" height="470" rx="10"/><rect class="header" width="420" height="42" rx="10"/><rect class="header" y="28" width="420" height="14"/>
+ <text x="16" y="27" class="head">products</text>
+ <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="402" y="68" text-anchor="end" class="type">SERIAL</text>
+ <text x="60" y="96" class="field">uuid</text><text x="402" y="96" text-anchor="end" class="type">UUID UNIQUE</text>
+ <text x="16" y="124" class="fk">FK</text><text x="60" y="124" class="field">category_id</text><text x="402" y="124" text-anchor="end" class="type">INTEGER NULL</text>
+ <text x="60" y="152" class="field">name</text><text x="402" y="152" text-anchor="end" class="type">VARCHAR(180)</text>
+ <text x="60" y="180" class="field">description</text><text x="402" y="180" text-anchor="end" class="type">TEXT</text>
+ <text x="60" y="208" class="field">stock</text><text x="402" y="208" text-anchor="end" class="type">INTEGER</text>
+ <text x="60" y="236" class="field">unit</text><text x="402" y="236" text-anchor="end" class="type">VARCHAR(40)</text>
+ <text x="60" y="264" class="field">purchase_price</text><text x="402" y="264" text-anchor="end" class="type">NUMERIC(14,2)</text>
+ <text x="60" y="292" class="field">selling_price</text><text x="402" y="292" text-anchor="end" class="type">NUMERIC(14,2)</text>
+ <text x="60" y="320" class="field">production_date</text><text x="402" y="320" text-anchor="end" class="type">DATE</text>
+ <text x="60" y="348" class="field">expired_date</text><text x="402" y="348" text-anchor="end" class="type">DATE</text>
+ <text x="60" y="376" class="field">status</text><text x="402" y="376" text-anchor="end" class="type">VARCHAR(30)</text>
+ <text x="60" y="404" class="field">image_url</text><text x="402" y="404" text-anchor="end" class="type">TEXT</text>
+ <text x="60" y="432" class="field">created_at / updated_at</text><text x="402" y="432" text-anchor="end" class="type">TIMESTAMPTZ</text>
+</g>
+<!-- stock_transactions -->
+<g transform="translate(1050 470)">
+ <rect class="card" width="400" height="280" rx="10"/><rect class="header" width="400" height="42" rx="10"/><rect class="header" y="28" width="400" height="14"/>
+ <text x="16" y="27" class="head">stock_transactions</text>
+ <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="382" y="68" text-anchor="end" class="type">SERIAL</text>
+ <text x="60" y="98" class="field">uuid</text><text x="382" y="98" text-anchor="end" class="type">UUID UNIQUE</text>
+ <text x="16" y="128" class="fk">FK</text><text x="60" y="128" class="field">product_id</text><text x="382" y="128" text-anchor="end" class="type">INTEGER</text>
+ <text x="60" y="158" class="field">type</text><text x="382" y="158" text-anchor="end" class="type">VARCHAR(3)</text>
+ <text x="60" y="188" class="field">quantity</text><text x="382" y="188" text-anchor="end" class="type">INTEGER</text>
+ <text x="60" y="218" class="field">description</text><text x="382" y="218" text-anchor="end" class="type">TEXT</text>
+ <text x="16" y="248" class="fk">FK</text><text x="60" y="248" class="field">created_by</text><text x="382" y="248" text-anchor="end" class="type">INTEGER NULL</text>
+</g>
+<!-- expired_logs -->
+<g transform="translate(1050 805)">
+ <rect class="card" width="400" height="150" rx="10"/><rect class="header" width="400" height="42" rx="10"/><rect class="header" y="28" width="400" height="14"/>
+ <text x="16" y="27" class="head">expired_logs</text>
+ <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="382" y="68" text-anchor="end" class="type">SERIAL</text>
+ <text x="16" y="98" class="fk">FK</text><text x="60" y="98" class="field">product_id</text><text x="382" y="98" text-anchor="end" class="type">INTEGER</text>
+ <text x="60" y="128" class="field">old_status / new_status / checked_at</text>
+</g>
+<text x="40" y="990" class="note">PK = Primary Key | FK = Foreign Key | 1:N = One-to-Many. created_by may be NULL; category_id may be NULL.</text>
+</svg>
