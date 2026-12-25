@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1050" viewBox="0 0 1500 1050">
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1080" viewBox="0 0 1500 1080">
 <defs>
   <style>
     .title{font:700 28px Arial,sans-serif;fill:#16324f}
@@ -15,7 +15,7 @@
   </style>
   <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
 </defs>
-<rect width="1500" height="1050" fill="#ffffff"/>
+<rect width="1500" height="1080" fill="#ffffff"/>
 <text x="750" y="45" text-anchor="middle" class="title">KOPAG — DATABASE ENTITY RELATIONSHIP DIAGRAM</text>
 <text x="750" y="75" text-anchor="middle" class="sub">Expired Stock Management System | PostgreSQL</text>
 
@@ -65,7 +65,7 @@
 </g>
 <!-- products -->
 <g transform="translate(560 470)">
- <rect class="card" width="420" height="470" rx="10"/><rect class="header" width="420" height="42" rx="10"/><rect class="header" y="28" width="420" height="14"/>
+ <rect class="card" width="420" height="500" rx="10"/><rect class="header" width="420" height="42" rx="10"/><rect class="header" y="28" width="420" height="14"/>
  <text x="16" y="27" class="head">products</text>
  <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="402" y="68" text-anchor="end" class="type">SERIAL</text>
  <text x="60" y="96" class="field">uuid</text><text x="402" y="96" text-anchor="end" class="type">UUID UNIQUE</text>
@@ -80,11 +80,12 @@
  <text x="60" y="348" class="field">expired_date</text><text x="402" y="348" text-anchor="end" class="type">DATE</text>
  <text x="60" y="376" class="field">status</text><text x="402" y="376" text-anchor="end" class="type">VARCHAR(30)</text>
  <text x="60" y="404" class="field">image_url</text><text x="402" y="404" text-anchor="end" class="type">TEXT</text>
- <text x="60" y="432" class="field">created_at / updated_at</text><text x="402" y="432" text-anchor="end" class="type">TIMESTAMPTZ</text>
+ <text x="60" y="432" class="field">created_at</text><text x="402" y="432" text-anchor="end" class="type">TIMESTAMPTZ</text>
+ <text x="60" y="460" class="field">updated_at</text><text x="402" y="460" text-anchor="end" class="type">TIMESTAMPTZ</text>
 </g>
 <!-- stock_transactions -->
 <g transform="translate(1050 470)">
- <rect class="card" width="400" height="280" rx="10"/><rect class="header" width="400" height="42" rx="10"/><rect class="header" y="28" width="400" height="14"/>
+ <rect class="card" width="400" height="310" rx="10"/><rect class="header" width="400" height="42" rx="10"/><rect class="header" y="28" width="400" height="14"/>
  <text x="16" y="27" class="head">stock_transactions</text>
  <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="382" y="68" text-anchor="end" class="type">SERIAL</text>
  <text x="60" y="98" class="field">uuid</text><text x="382" y="98" text-anchor="end" class="type">UUID UNIQUE</text>
@@ -93,14 +94,18 @@
  <text x="60" y="188" class="field">quantity</text><text x="382" y="188" text-anchor="end" class="type">INTEGER</text>
  <text x="60" y="218" class="field">description</text><text x="382" y="218" text-anchor="end" class="type">TEXT</text>
  <text x="16" y="248" class="fk">FK</text><text x="60" y="248" class="field">created_by</text><text x="382" y="248" text-anchor="end" class="type">INTEGER NULL</text>
+ <text x="60" y="278" class="field">created_at</text><text x="382" y="278" text-anchor="end" class="type">TIMESTAMPTZ</text>
 </g>
 <!-- expired_logs -->
-<g transform="translate(1050 805)">
- <rect class="card" width="400" height="150" rx="10"/><rect class="header" width="400" height="42" rx="10"/><rect class="header" y="28" width="400" height="14"/>
+<g transform="translate(1050 790)">
+ <rect class="card" width="400" height="230" rx="10"/><rect class="header" width="400" height="42" rx="10"/><rect class="header" y="28" width="400" height="14"/>
  <text x="16" y="27" class="head">expired_logs</text>
  <text x="16" y="68" class="tag">PK</text><text x="60" y="68" class="field">id</text><text x="382" y="68" text-anchor="end" class="type">SERIAL</text>
- <text x="16" y="98" class="fk">FK</text><text x="60" y="98" class="field">product_id</text><text x="382" y="98" text-anchor="end" class="type">INTEGER</text>
- <text x="60" y="128" class="field">old_status / new_status / checked_at</text>
+ <text x="60" y="98" class="field">uuid</text><text x="382" y="98" text-anchor="end" class="type">UUID UNIQUE</text>
+ <text x="16" y="128" class="fk">FK</text><text x="60" y="128" class="field">product_id</text><text x="382" y="128" text-anchor="end" class="type">INTEGER</text>
+ <text x="60" y="158" class="field">old_status</text><text x="382" y="158" text-anchor="end" class="type">VARCHAR(30) NULL</text>
+ <text x="60" y="188" class="field">new_status</text><text x="382" y="188" text-anchor="end" class="type">VARCHAR(30)</text>
+ <text x="60" y="218" class="field">checked_at</text><text x="382" y="218" text-anchor="end" class="type">TIMESTAMPTZ</text>
 </g>
-<text x="40" y="990" class="note">PK = Primary Key | FK = Foreign Key | 1:N = One-to-Many. created_by may be NULL; category_id may be NULL.</text>
+<text x="40" y="1050" class="note">PK = Primary Key | FK = Foreign Key | 1:N = One-to-Many. created_by may be NULL; category_id may be NULL.</text>
 </svg>
