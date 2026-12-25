@@ -1,7 +1,13 @@
--- Reference snapshot of the final relational schema.
--- For an existing database, apply server/migrations/001_initial_schema.sql
--- followed by server/migrations/002_inventory_and_roles.sql.
--- Do not apply this reference file on top of the migrations.
+-- Kopag - Expired Stock Management System
+-- Database schema snapshot for a fresh PostgreSQL database.
+-- Source of truth: Project 1/server/migrations/001_initial_schema.sql
+-- followed by Project 1/server/migrations/002_inventory_and_roles.sql.
+--
+-- IMPORTANT:
+-- 1. Use this file to create a new database schema from scratch.
+-- 2. Do not run this snapshot on top of a database that already has both migrations.
+-- 3. The users and refresh_tokens timestamps are TIMESTAMP, matching migration 001.
+--    Inventory tables use TIMESTAMPTZ, matching migration 002.
 
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
@@ -10,16 +16,16 @@ CREATE TABLE users (
     full_name VARCHAR(255) NOT NULL,
     role VARCHAR(50) NOT NULL DEFAULT 'EMPLOYEE'
         CHECK (role IN ('OWNER', 'EMPLOYEE')),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE refresh_tokens (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     token VARCHAR(500) NOT NULL,
-    expires_at TIMESTAMPTZ NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE categories (
@@ -77,7 +83,10 @@ CREATE INDEX idx_refresh_tokens_user_id ON refresh_tokens(user_id);
 CREATE INDEX idx_products_category_id ON products(category_id);
 CREATE INDEX idx_products_status_expired_date ON products(status, expired_date);
 CREATE INDEX idx_products_name_lower ON products(LOWER(name));
-CREATE INDEX idx_stock_transactions_product_created ON stock_transactions(product_id, created_at DESC);
-CREATE INDEX idx_stock_transactions_created_at ON stock_transactions(created_at DESC);
+CREATE INDEX idx_stock_transactions_product_created
+    ON stock_transactions(product_id, created_at DESC);
+CREATE INDEX idx_stock_transactions_created_at
+    ON stock_transactions(created_at DESC);
 CREATE INDEX idx_stock_transactions_type ON stock_transactions(type);
-CREATE INDEX idx_expired_logs_product_checked ON expired_logs(product_id, checked_at DESC);
+CREATE INDEX idx_expired_logs_product_checked
+    ON expired_logs(product_id, checked_at DESC);
